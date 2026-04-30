@@ -1,0 +1,6 @@
+[build]
+  # The folder that Netlify should serve (the root folder in this case)
+  publish = "."
+
+  # No build command is required since it's a plain HTML file
+  command = ""

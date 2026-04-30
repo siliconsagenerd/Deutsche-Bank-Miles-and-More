@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DB Einsatzplan — Vishrut Pandey</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+  :root {
+    --db-blue: #003d7a;
+    --db-red: #e30613;
+    --db-light: #f0f4f8;
+    --db-border: #d0d8e4;
+    --db-text: #1a2535;
+    --db-muted: #6b7a90;
+    --db-white: #ffffff;
+    --db-green: #1a7a4a;
+    --db-orange: #c96a00;
+    --slot-h: 52px;
+    --hour-w: 90px;
+    --label-w: 180px;
+    --work-start: 8;
+    --work-end: 19;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'IBM Plex Sans', sans-serif;
+    background: #ffffff; /* Changed to white */
+    color: var(--db-text);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--db-blue);
+    color: white;
+    padding: 0 32px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,.25);
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .logo-mark {
+    width: 38px; height: 38px;
+    background: var(--db-red);
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 500;
+    font-size: 14px;
+    letter-spacing: 1px;
+    color: white;
+    flex-shrink: 0;
+  }
+  .logo-text { font-size: 16px; font-weight: 600; letter-spacing: .3px; }
+  .logo-sub { font-size: 11px; font-weight: 300; opacity: .75; margin-top: 2px; }
+  .header-right { display: flex; align-items: center; gap: 12px; }
+  .kw-badge {
+    background: rgba(255,255,255,.15);
+    border: 1px solid rgba(255,255,255,.25);
+    border-radius: 4px;
+    padding: 4px 12px;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: .5px;
+  }
+  .btn-add {
+    background: var(--db-red);
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 8px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    letter-spacing: .3px;
+    transition: background .15s;
+  }
+  .btn-add:hover { background: #c20510; }
+
+  /* ── MAIN ── */
+  main { padding: 28px 32px; background: #ffffff; /* Changed to white */ }
+
+  /* ── WEEK NAV ── */
+  .week-nav {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .week-label {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--db-blue);
+    min-width: 260px;
+  }
+  .week-sub { font-size: 13px; font-weight: 400; color: var(--db-muted); margin-top: 2px; }
+  .nav-btn {
+    background: var(--db-white);
+    border: 1.5px solid var(--db-border);
+    border-radius: 4px;
+    width: 36px; height: 36px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--db-blue);
+    display: flex; align-items: center; justify-content: center;
+    transition: border-color .15s, background .15s;
+  }
+  .nav-btn:hover { border-color: var(--db-blue); background: var(--db-light); }
+
+  /* ── CALENDAR GRID ── */
+  .calendar-wrap {
+    background: var(--db-white);
+    border-radius: 8px;
+    border: 1.5px solid var(--db-border);
+    overflow: hidden;
+    box-shadow: 0 1px 6px rgba(0,61,122,.06);
+  }
+
+  /* Day header row */
+  .day-header-row {
+    display: grid;
+    grid-template-columns: 64px repeat(5, 1fr);
+    border-bottom: 2px solid var(--db-border);
+    background: #f8fafc;
+  }
+  .day-header-cell {
+    padding: 14px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--db-muted);
+    letter-spacing: .4px;
+    border-right: 1px solid var(--db-border);
+    text-transform: uppercase;
+  }
+  .day-header-cell:last-child { border-right: none; }
+  .day-header-cell.today {
+    color: var(--db-blue);
+    background: rgba(0,61,122,.05);
+  }
+  .day-header-cell .day-num {
+    font-size: 22px;
+    font-weight: 300;
+    color: var(--db-text);
+    display: block;
+    margin-top: 2px;
+  }
+  .day-header-cell.today .day-num {
+    color: var(--db-red);
+    font-weight: 600;
+  }
+  .time-corner { border-right: 1px solid var(--db-border); }
+
+  /* Grid body */
+  .grid-body {
+    display: grid;
+    grid-template-columns: 64px repeat(5, 1fr);
+    position: relative;
+  }
+
+  /* Time labels column */
+  .time-col {
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--db-border);
+  }
+  .time-slot {
+    height: var(--slot-h);
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-end;
+    padding: 6px 8px 0 0;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--db-muted);
+    border-bottom: 1px solid #edf1f7;
+    flex-shrink: 0;
+  }
+
+  /* Day columns */
+  .day-col {
+    position: relative;
+    border-right: 1px solid var(--db-border);
+    min-height: calc(var(--slot-h) * 11);
+  }
+  .day-col:last-child { border-right: none; }
+
+  /* Hour lines */
+  .hour-line {
+    position: absolute;
+    left: 0; right: 0;
+    height: 1px;
+    background: #edf1f7;
+    pointer-events: none;
+  }
+  .hour-line.half {
+    background: #f4f7fb;
+  }
+
+  /* Background zone bands */
+  .zone-band {
+    position: absolute;
+    left: 0; right: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .zone-band.zone-off {
+    background: transparent; /* Changed to transparent */
+  }
+  .zone-band.zone-free {
+    background: transparent; /* Remove background for free time */
+  }
+  .zone-band.zone-work {
+    background: transparent; /* Remove background for work time */
+  }
+
+  /* Appointment blocks */
+  .appt-block {
+    position: absolute;
+    left: 5px;
+    right: 5px;
+    border-radius: 4px; /* Adjusted border-radius */
+    padding: 5px 8px; /* Adjusted padding */
+    cursor: pointer;
+    overflow: hidden;
+    transition: filter .15s, transform .1s;
+    border-left: 4px solid; /* Adjusted border-left width */
+    z-index: 2;
+  }
+  .appt-block:hover {
+    filter: brightness(.92); /* Adjusted brightness */
+    transform: scale(1.01);
+    z-index: 10;
+  }
+  .appt-block.type-einsatz {
+    background: rgba(25, 118, 210, .18); /* Adjusted blue */
+    border-left-color: #1976d2; /* Adjusted blue */
+    color: #1976d2; /* Ensure color is visible for the time */
+    display: flex;
+    align-items: flex-end;
+  }
+  .appt-block.type-meeting {
+    background: rgba(211, 47, 47, .13); /* Adjusted red */
+    border-left-color: #d32f2f; /* Adjusted red */
+    color: #7f0000; /* Adjusted text color */
+  }
+  .appt-block.type-break {
+    background: rgba(255, 180, 0, .20); /* Adjusted orange */
+    border-left-color: #f9a825; /* Adjusted orange */
+    color: #6d4c00; /* Adjusted text color */
+  }
+  .appt-block.type-other {
+    background: rgba(46, 125, 50, .13); /* Adjusted green */
+    border-left-color: #2e7d32; /* Adjusted green */
+    color: #1b4d1e; /* Adjusted text color */
+  }
+  .appt-title {
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .appt-time {
+    font-size: 10px;
+    font-family: 'IBM Plex Mono', monospace;
+    opacity: .75;
+    margin-top: 2px;
+  }
+  .appt-loc {
+    font-size: 10px;
+    opacity: .65;
+    margin-top: 1px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* Hide text for einsatz blocks except for the time at the bottom */
+  .appt-block.type-einsatz .appt-title,
+  .appt-block.type-einsatz .appt-loc {
+    display: none;
+  }
+
+  .appt-block.type-einsatz .appt-time {
+    margin-top: auto;
+    font-size: 10px;
+    font-weight: 500;
+    color: #1976d2; /* Match the border color */
+    opacity: 1; /* Full opacity */
+  }
+
+  /* Today line */
+  .now-line {
+    position: absolute;
+    left: 0; right: 0;
+    height: 2px;
+    background: var(--db-red);
+    z-index: 5;
+    pointer-events: none;
+  }
+  .now-dot {
+    position: absolute;
+    left: -4px;
+    top: -4px;
+    width: 10px; height: 10px;
+    background: var(--db-red);
+    border-radius: 50%;
+  }
+
+  /* ── MODAL ── */
+  .overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.45);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+  }
+  .overlay.open { display: flex; }
+  .modal {
+    background: white;
+    border-radius: 8px;
+    width: 440px;
+    max-width: 95vw;
+    box-shadow: 0 8px 40px rgba(0,0,0,.25);
+    overflow: hidden;
+  }
+  .modal-header {
+    background: var(--db-blue);
+    color: white;
+    padding: 18px 24px;
+    font-size: 15px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .modal-close {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+    line-height: 1;
+    opacity: .75;
+  }
+  .modal-close:hover { opacity: 1; }
+  .modal-body { padding: 24px; }
+  .form-row { margin-bottom: 16px; }
+  .form-row label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--db-muted);
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    margin-bottom: 6px;
+  }
+  .form-row input,
+  .form-row select,
+  .form-row textarea {
+    width: 100%;
+    border: 1.5px solid var(--db-border);
+    border-radius: 4px;
+    padding: 9px 12px;
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--db-text);
+    background: white;
+    transition: border-color .15s;
+    outline: none;
+  }
+  .form-row input:focus,
+  .form-row select:focus,
+  .form-row textarea:focus {
+    border-color: var(--db-blue);
+  }
+  .form-row textarea { resize: vertical; height: 70px; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .modal-footer {
+    padding: 16px 24px;
+    border-top: 1px solid var(--db-border);
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+  .btn-cancel {
+    background: none;
+    border: 1.5px solid var(--db-border);
+    border-radius: 4px;
+    padding: 8px 18px;
+    font-size: 13px;
+    font-family: inherit;
+    cursor: pointer;
+    color: var(--db-text);
+    transition: border-color .15s;
+  }
+  .btn-cancel:hover { border-color: var(--db-blue); }
+  .btn-save {
+    background: var(--db-blue);
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 8px 22px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .btn-save:hover { background: #002d5a; }
+  .btn-delete {
+    background: none;
+    border: 1.5px solid #e8b4b7;
+    border-radius: 4px;
+    padding: 8px 18px;
+    font-size: 13px;
+    font-family: inherit;
+    cursor: pointer;
+    color: var(--db-red);
+    margin-right: auto;
+    transition: background .15s;
+  }
+  .btn-delete:hover { background: #fff0f0; }
+
+  /* ── LEGEND ── */
+  .legend {
+    display: flex;
+    gap: 20px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    color: var(--db-muted);
+  }
+  .legend-dot {
+    width: 12px; height: 12px;
+    border-radius: 3px;
+    border-left: 3px solid;
+  }
+  /* Hide zone legend items */
+  .legend-dot.zone-work,
+  .legend-dot.zone-free,
+  .legend-dot.zone-off {
+    display: none;
+  }
+  .legend-dot.type-einsatz { background: rgba(25,118,210,.18); border-left-color: #1976d2; } /* Adjusted blue */
+  .legend-dot.type-meeting { background: rgba(211,47,47,.15); border-left-color: #d32f2f; } /* Adjusted red */
+  .legend-dot.type-other   { background: rgba(46,125,50,.15); border-left-color: #2e7d32; } /* Adjusted green */
+</style>
+<!-- Firebase CDN -->
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <div class="logo-mark">DB</div>
+    <div>
+      <div class="logo-text">Einsatzplan</div>
+      <div class="logo-sub">Vishrut Pandey</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <span id="sync-status" title="Sync status" style="font-size:11px;opacity:.7;display:flex;align-items:center;gap:5px;">
+      <span id="sync-dot" style="width:8px;height:8px;border-radius:50%;background:#aaa;display:inline-block;"></span>
+      <span id="sync-label">Verbinde...</span>
+    </span>
+    <span class="kw-badge" id="kw-badge">KW 18</span>
+    <button class="btn-add" onclick="openModal()">+ Eintrag</button>
+  </div>
+</header>
+
+<main>
+  <!-- Week navigation -->
+  <div class="week-nav">
+    <button class="nav-btn" onclick="shiftWeek(-1)">&#8249;</button>
+    <div>
+      <div class="week-label" id="week-label">Woche wird geladen...</div>
+      <div class="week-sub" id="week-sub"></div>
+    </div>
+    <button class="nav-btn" onclick="shiftWeek(1)">&#8250;</button>
+  </div>
+
+  <!-- Calendar -->
+  <div class="calendar-wrap">
+    <div class="day-header-row" id="day-header-row">
+      <div class="time-corner day-header-cell"></div>
+      <!-- filled by JS -->
+    </div>
+    <div class="grid-body" id="grid-body">
+      <!-- filled by JS -->
+    </div>
+  </div>
+
+  <!-- Legend -->
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot type-einsatz"></div> Einsatzzeit</div>
+    <div class="legend-item"><div class="legend-dot type-meeting"></div> Termin / Meeting</div>
+    <div class="legend-item"><div class="legend-dot type-other"></div> Sonstiges</div>
+  </div>
+</main>
+
+<!-- ADD / EDIT MODAL -->
+<div class="overlay" id="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <span id="modal-title">Neuer Eintrag</span>
+      <button class="modal-close" onclick="closeModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-row">
+          <label>Name</label>
+          <input id="f-name" type="text" placeholder="Vor- und Nachname">
+        </div>
+        <div class="form-row">
+          <label>E-Mail</label>
+          <input id="f-email" type="email" placeholder="name@db.com">
+        </div>
+      </div>
+      <div class="form-row">
+        <label>Titel</label>
+        <input id="f-title" type="text" placeholder="z.B. Einsatz Freiburg">
+      </div>
+      <div class="form-row">
+        <label>Typ</label>
+        <select id="f-type">
+          <option value="meeting">Meeting / Termin</option>
+          <option value="break">Pause</option>
+          <option value="other">Sonstiges</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label>Datum</label>
+        <input id="f-date" type="date">
+      </div>
+      <div class="form-grid">
+        <div class="form-row">
+          <label>Von</label>
+          <input id="f-start" type="time" step="900">
+        </div>
+        <div class="form-row">
+          <label>Bis</label>
+          <input id="f-end" type="time" step="900">
+        </div>
+      </div>
+      <div class="form-row">
+        <label>Ort / Filiale</label>
+        <input id="f-loc" type="text" placeholder="z.B. Freiburg-Rotteckring">
+      </div>
+      <div class="form-row">
+        <label>Notiz</label>
+        <textarea id="f-note" placeholder="Optional..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-delete" id="btn-delete" onclick="deleteEntry()" style="display:none">Löschen</button>
+      <button class="btn-cancel" onclick="closeModal()">Abbrechen</button>
+      <button class="btn-save" onclick="saveEntry()">Speichern</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── CONFIG ──────────────────────────────────────────────────────────────
+const WORK_START = 8;
+const WORK_END   = 19;
+const HOURS      = WORK_END - WORK_START;
+const SLOT_H     = 52;
+const DAYS       = ['Mo','Di','Mi','Do','Fr'];
+
+// ── INITIAL DATA ────────────────────────────────────────────────────────
+let appointments = JSON.parse(localStorage.getItem('db_appts_v4') || 'null') || [
+
+  // ── KW 17 (22–24 Apr 2026) — Freiburg-Rotteckring ──
+  { id:'k17a1', date:'2026-04-22', start:'09:30', end:'13:00', title:'Einsatz Freiburg', type:'einsatz', loc:'Freiburg-Rotteckring', note:'' },
+  { id:'k17a2', date:'2026-04-22', start:'14:00', end:'16:00', title:'Einsatz Freiburg', type:'einsatz', loc:'Freiburg-Rotteckring', note:'' },
+  { id:'k17a3', date:'2026-04-23', start:'11:30', end:'13:00', title:'Einsatz Freiburg', type:'einsatz', loc:'Freiburg-Rotteckring', note:'' },
+  { id:'k17a4', date:'2026-04-23', start:'14:00', end:'18:00', title:'Einsatz Freiburg', type:'einsatz', loc:'Freiburg-Rotteckring', note:'' },
+  { id:'k17a5', date:'2026-04-24', start:'10:00', end:'13:00', title:'Einsatz Freiburg', type:'einsatz', loc:'Freiburg-Rotteckring', note:'' },
+  { id:'k17a6', date:'2026-04-24', start:'14:00', end:'16:00', title:'Einsatz Freiburg', type:'einsatz', loc:'Freiburg-Rotteckring', note:'' },
+
+  // ── KW 18 (27 Apr – 01 May 2026) — from PDF ──
+  { id:'k18a1', date:'2026-04-27', start:'10:00', end:'13:00', title:'Einsatz Freiburg', type:'einsatz', loc:'Freiburg-Rotteckring', note:'' },
+  { id:'k18a2', date:'2026-04-27', start:'14:00', end:'16:00', title:'Einsatz Freiburg', type:'einsatz', loc:'Freiburg-Rotteckring', note:'' },
+  { id:'k18a3', date:'2026-04-28', start:'12:00', end:'13:00', title:'Einsatz Freiburg', type:'einsatz', loc:'Freiburg-Rotteckring', note:'' },
+  { id:'k18a4', date:'2026-04-28', start:'14:00', end:'18:00', title:'Einsatz Freiburg', type:'einsatz', loc:'Freiburg-Rotteckring', note:'' },
+  { id:'k18a5', date:'2026-04-29', start:'10:00', end:'13:00', title:'Einsatz Freiburg', type:'einsatz', loc:'Freiburg-Rotteckring', note:'' },
+  { id:'k18a6', date:'2026-04-29', start:'14:00', end:'16:00', title:'Einsatz Freiburg', type:'einsatz', loc:'Freiburg-Rotteckring', note:'' },
+  { id:'k18a7', date:'2026-04-30', start:'12:00', end:'13:00', title:'Einsatz Freiburg', type:'einsatz', loc:'Freiburg-Rotteckring', note:'' },
+  { id:'k18a8', date:'2026-04-30', start:'14:00', end:'18:00', title:'Einsatz Freiburg', type:'einsatz', loc:'Freiburg-Rotteckring', note:'' },
+  // Fr 01.05 — Tag der Arbeit, geschlossen
+
+  // ── KW 18 Termine ──
+  { id:'k18t1', date:'2026-04-27', start:'10:15', end:'11:15', title:'Termin', type:'meeting', loc:'', note:'' },
+  { id:'k18t2', date:'2026-04-27', start:'11:30', end:'13:00', title:'Termin', type:'meeting', loc:'', note:'' },
+  { id:'k18t3', date:'2026-04-27', start:'14:00', end:'15:00', title:'Termin', type:'meeting', loc:'', note:'' },
+  { id:'k18t4', date:'2026-04-28', start:'12:30', end:'13:00', title:'Termin', type:'meeting', loc:'', note:'' },
+  { id:'k18t5', date:'2026-04-28', start:'14:30', end:'16:00', title:'Termin', type:'meeting', loc:'', note:'' },
+  { id:'k18t6', date:'2026-04-30', start:'12:00', end:'12:30', title:'Termin', type:'meeting', loc:'', note:'' },
+  { id:'k18t7', date:'2026-04-30', start:'14:30', end:'16:00', title:'Termin', type:'meeting', loc:'', note:'' },
+
+  // ── KW 19 (04–08 May 2026) — Monday only ──
+  { id:'k19a1', date:'2026-05-04', start:'10:00', end:'13:00', title:'Einsatz Freiburg', type:'einsatz', loc:'Freiburg-Rotteckring', note:'' },
+  { id:'k19a2', date:'2026-05-04', start:'14:00', end:'16:00', title:'Einsatz Freiburg', type:'einsatz', loc:'Freiburg-Rotteckring', note:'' },
+
+  // ── KW 20 (11–15 May 2026) — Monday only ──
+  { id:'k20a1', date:'2026-05-11', start:'10:00', end:'13:00', title:'Einsatz Freiburg', type:'einsatz', loc:'Freiburg-Rotteckring', note:'' },
+  { id:'k20a2', date:'2026-05-11', start:'14:00', end:'16:00', title:'Einsatz Freiburg', type:'einsatz', loc:'Freiburg-Rotteckring', note:'' },
+
+  // ── KW 21 (18–22 May 2026) — Monday only ──
+  { id:'k21a1', date:'2026-05-18', start:'10:00', end:'13:00', title:'Einsatz Freiburg', type:'einsatz', loc:'Freiburg-Rotteckring', note:'' },
+  { id:'k21a2', date:'2026-05-18', start:'14:00', end:'16:00', title:'Einsatz Freiburg', type:'einsatz', loc:'Freiburg-Rotteckring', note:'' },
+
+  // ── KW 22 (25–29 May 2026) — Monday only ──
+  { id:'k22a1', date:'2026-05-25', start:'10:00', end:'13:00', title:'Einsatz Freiburg', type:'einsatz', loc:'Freiburg-Rotteckring', note:'' },
+  { id:'k22a2', date:'2026-05-25', start:'14:00', end:'16:00', title:'Einsatz Freiburg', type:'einsatz', loc:'Freiburg-Rotteckring', note:'' },
+];
+
+let editingId = null;
+
+// ── WEEK MANAGEMENT ──────────────────────────────────────────────────
+// Anchor: KW18 Monday = 2025-04-28
+let weekOffset = 0;
+
+function getWeekMonday(offset) {
+  const anchor = new Date('2026-04-27T00:00:00');
+  const d = new Date(anchor);
+  d.setDate(d.getDate() + offset * 7);
+  return d;
+}
+
+function isoDate(d) {
+  // Use local date, not UTC
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${dd}`;
+}
+
+function getKW(d) {
+  // ISO 8601 week number
+  const date = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const dayNum = date.getUTCDay() || 7;
+  date.setUTCDate(date.getUTCDate() + 4 - dayNum);
+  const yearStart = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));
+  return Math.ceil((((date - yearStart) / 86400000) + 1) / 7);
+}
+
+function shiftWeek(delta) {
+  weekOffset += delta;
+  render();
+}
+
+// ── RENDER ───────────────────────────────────────────────────────────
+function render() {
+  const monday = getWeekMonday(weekOffset);
+  const kw = getKW(monday);
+  const year = monday.getFullYear();
+
+  // Header
+  const friday = new Date(monday);
+  friday.setDate(monday.getDate() + 4);
+  const fmt = d => d.toLocaleDateString('de-DE', { day:'2-digit', month:'2-digit' });
+  document.getElementById('week-label').textContent = `KW ${kw} · ${year}`;
+  document.getElementById('week-sub').textContent = `${fmt(monday)} – ${fmt(friday)}`;
+  document.getElementById('kw-badge').textContent = `KW ${kw}`;
+
+  const today = isoDate(new Date());
+  const weekDates = [];
+  for (let i = 0; i < 5; i++) {
+    const d = new Date(monday);
+    d.setDate(monday.getDate() + i);
+    weekDates.push(isoDate(d));
+  }
+
+  // Day header
+  const hrow = document.getElementById('day-header-row');
+  hrow.innerHTML = '<div class="time-corner day-header-cell"></div>';
+  weekDates.forEach((date, i) => {
+    const isToday = date === today;
+    const d = new Date(date);
+    const dayName = DAYS[i];
+    const dayNum = d.getDate();
+    const month = d.toLocaleDateString('de-DE', { month:'short' });
+    hrow.innerHTML += `
+      <div class="day-header-cell ${isToday ? 'today' : ''}">
+        ${dayName} · ${month}
+        <span class="day-num">${dayNum}</span>
+      </div>`;
+  });
+
+  // Grid body
+  const body = document.getElementById('grid-body');
+  body.innerHTML = '';
+
+  // Time col
+  const timeCol = document.createElement('div');
+  timeCol.className = 'time-col';
+  for (let h = WORK_START; h <= WORK_END; h++) {
+    const slot = document.createElement('div');
+    slot.className = 'time-slot';
+    slot.textContent = h < WORK_END ? `${String(h).padStart(2,'0')}:00` : '';
+    timeCol.appendChild(slot);
+  }
+  body.appendChild(timeCol);
+
+  // Day columns
+  weekDates.forEach((date, di) => {
+    const col = document.createElement('div');
+    col.className = 'day-col';
+    col.style.height = (HOURS * SLOT_H) + 'px';
+
+    // ── BACKGROUND ZONES ──────────────────────────────────────────
+    // Collect einsatz blocks for this day, sorted by start
+    const einsatzBlocks = appointments
+      .filter(a => a.date === date && a.type === 'einsatz')
+      .map(a => ({ s: timeToFrac(a.start), e: timeToFrac(a.end) }))
+      .sort((a, b) => a.s - b.s);
+
+    if (einsatzBlocks.length > 0) {
+      const dayStart = einsatzBlocks[0].s;
+      const dayEnd   = einsatzBlocks[einsatzBlocks.length - 1].e;
+
+      // Red: before work starts
+      addZone(col, WORK_START, dayStart, 'zone-off');
+
+      // Alternate blue (work) and green (break) between blocks
+      let cursor = dayStart;
+      einsatzBlocks.forEach(blk => {
+        if (blk.s > cursor) addZone(col, cursor, blk.s, 'zone-free'); // gap = break
+        addZone(col, blk.s, blk.e, 'zone-work');
+        cursor = blk.e;
+      });
+
+      // Red: after work ends
+      addZone(col, dayEnd, WORK_END, 'zone-off');
+    } else {
+      // No work scheduled this day — whole column red
+      addZone(col, WORK_START, WORK_END, 'zone-off');
+    }
+
+    // Hour lines (on top of zones)
+    for (let h = 0; h < HOURS; h++) {
+      const line = document.createElement('div');
+      line.className = 'hour-line';
+      line.style.top = (h * SLOT_H) + 'px';
+      col.appendChild(line);
+      const half = document.createElement('div');
+      half.className = 'hour-line half';
+      half.style.top = (h * SLOT_H + SLOT_H / 2) + 'px';
+      col.appendChild(half);
+    }
+
+    // Appointments for this day
+    const dayAppts = appointments.filter(a => a.date === date);
+    dayAppts.forEach(appt => {
+      const block = renderBlock(appt);
+      if (block) col.appendChild(block);
+    });
+
+    // Today line
+    if (date === today) {
+      const now = new Date();
+      const totalMin = (now.getHours() - WORK_START) * 60 + now.getMinutes();
+      if (totalMin >= 0 && totalMin <= HOURS * 60) {
+        const line = document.createElement('div');
+        line.className = 'now-line';
+        line.style.top = (totalMin / 60 * SLOT_H) + 'px';
+        const dot = document.createElement('div');
+        dot.className = 'now-dot';
+        line.appendChild(dot);
+        col.appendChild(line);
+      }
+    }
+
+    col.addEventListener('dblclick', e => {
+      if (e.target.closest('.appt-block')) return;
+      const rect = col.getBoundingClientRect();
+      const relY = e.clientY - rect.top;
+      const totalMin = Math.round(relY / SLOT_H * 60);
+      const h = WORK_START + Math.floor(totalMin / 60);
+      const m = Math.round(totalMin % 60 / 15) * 15;
+      const startStr = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
+      const endH = h + 1 > WORK_END ? WORK_END : h + 1;
+      const endStr = `${String(endH).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
+      openModal(null, date, startStr, endStr);
+    });
+
+    body.appendChild(col);
+  });
+}
+
+function timeToFrac(t) {
+  const [h, m] = t.split(':').map(Number);
+  return h + m / 60;
+}
+
+function addZone(col, fromH, toH, cls) {
+  if (toH <= fromH) return;
+  const clampedFrom = Math.max(fromH, WORK_START);
+  const clampedTo   = Math.min(toH, WORK_END);
+  if (clampedTo <= clampedFrom) return;
+  const div = document.createElement('div');
+  div.className = `zone-band ${cls}`;
+  div.style.top    = ((clampedFrom - WORK_START) * SLOT_H) + 'px';
+  div.style.height = ((clampedTo - clampedFrom) * SLOT_H) + 'px';
+  col.appendChild(div);
+}
+
+function renderBlock(appt) {
+  const startF = timeToFrac(appt.start);
+  const endF   = timeToFrac(appt.end);
+  if (endF <= WORK_START || startF >= WORK_END) return null;
+  const clampedStart = Math.max(startF, WORK_START);
+  const clampedEnd   = Math.min(endF, WORK_END);
+  const top    = (clampedStart - WORK_START) * SLOT_H;
+  const height = Math.max((clampedEnd - clampedStart) * SLOT_H - 2, 18);
+
+  const div = document.createElement('div');
+  div.className = `appt-block type-${appt.type}`;
+  div.style.top    = top + 'px';
+  div.style.height = height + 'px';
+  div.innerHTML = `
+    <div class="appt-title">${esc(appt.title)}</div>
+    <div class="appt-time">${appt.start} – ${appt.end}</div>
+    ${appt.name  ? `<div class="appt-loc" style="font-weight:600">${esc(appt.name)}</div>` : ''}
+    ${appt.email ? `<div class="appt-loc">${esc(appt.email)}</div>` : ''}
+    ${appt.loc   ? `<div class="appt-loc">${esc(appt.loc)}</div>` : ''}`;
+  div.addEventListener('click', () => {
+    // Only open modal for non-einsatz types
+    if (appt.type === 'einsatz') return;
+    openModal(appt.id);
+  });
+  return div;
+}
+
+function esc(s) {
+  return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ── MODAL ────────────────────────────────────────────────────────────
+function openModal(id, date, start, end) {
+  editingId = id || null;
+  const isEdit = !!id;
+  document.getElementById('modal-title').textContent = isEdit ? 'Eintrag bearbeiten' : 'Neuer Eintrag';
+  document.getElementById('btn-delete').style.display = isEdit ? 'block' : 'none';
+
+  if (isEdit) {
+    const a = appointments.find(x => x.id === id);
+    document.getElementById('f-name').value  = a.name  || '';
+    document.getElementById('f-email').value = a.email || '';
+    document.getElementById('f-title').value = a.title;
+    document.getElementById('f-type').value  = a.type;
+    document.getElementById('f-date').value  = a.date;
+    document.getElementById('f-start').value = a.start;
+    document.getElementById('f-end').value   = a.end;
+    document.getElementById('f-loc').value   = a.loc || '';
+    document.getElementById('f-note').value  = a.note || '';
+  } else {
+    document.getElementById('f-name').value  = '';
+    document.getElementById('f-email').value = '';
+    document.getElementById('f-title').value = '';
+    document.getElementById('f-type').value  = 'meeting'; // Default to meeting for new entries
+    document.getElementById('f-date').value  = date || isoDate(getWeekMonday(weekOffset));
+    document.getElementById('f-start').value = start || '09:00';
+    document.getElementById('f-end').value   = end   || '10:00';
+    document.getElementById('f-loc').value   = '';
+    document.getElementById('f-note').value  = '';
+  }
+
+  document.getElementById('modal-overlay').classList.add('open');
+  document.getElementById('f-title').focus();
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  editingId = null;
+}
+
+function saveEntry() {
+  const title = document.getElementById('f-title').value.trim();
+  const date  = document.getElementById('f-date').value;
+  const start = document.getElementById('f-start').value;
+  const end   = document.getElementById('f-end').value;
+  if (!title || !date || !start || !end) { alert('Bitte alle Pflichtfelder ausfüllen.'); return; }
+  if (start >= end) { alert('Endzeit muss nach Startzeit liegen.'); return; }
+
+  const entry = {
+    id:    editingId || 'a' + Date.now(),
+    name:  document.getElementById('f-name').value.trim(),
+    email: document.getElementById('f-email').value.trim(),
+    title,
+    type:  document.getElementById('f-type').value,
+    date,
+    start,
+    end,
+    loc:   document.getElementById('f-loc').value.trim(),
+    note:  document.getElementById('f-note').value.trim(),
+  };
+
+  if (editingId) {
+    const idx = appointments.findIndex(a => a.id === editingId);
+    appointments[idx] = entry;
+  } else {
+    appointments.push(entry);
+  }
+
+  persist();
+  closeModal();
+  render();
+}
+
+function deleteEntry() {
+  if (!editingId) return;
+  if (!confirm('Eintrag wirklich löschen?')) return;
+  appointments = appointments.filter(a => a.id !== editingId);
+  persist();
+  closeModal();
+  render();
+}
+
+function persist() {
+  if (dbRef) {
+    dbRef.set(appointments).catch(err => console.error('Firebase write error:', err));
+  }
+}
+
+// ── FIREBASE SETUP ───────────────────────────────────────────────────
+// 1. Go to https://console.firebase.google.com
+// 2. Create a project → Realtime Database → Create database (test mode)
+// 3. Project Settings → Your apps → Add web app → copy config below
+const FIREBASE_CONFIG = {
+  apiKey:            "AIzaSyDtOB3wdQUhBGagPDkCSDXvMzqqN10p-mE",
+  authDomain:        "deutsche-bank-miles-and-more.firebaseapp.com",
+  databaseURL:       "https://deutsche-bank-miles-and-more-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId:         "deutsche-bank-miles-and-more",
+  storageBucket:     "deutsche-bank-miles-and-more.firebasestorage.app",
+  messagingSenderId: "28173265446",
+  appId:             "1:28173265446:web:025b5e131ecf3b23fdd4e7"
+};
+
+let dbRef = null;
+
+function setSyncStatus(state) {
+  const dot   = document.getElementById('sync-dot');
+  const label = document.getElementById('sync-label');
+  if (state === 'ok')   { dot.style.background = '#4caf50'; label.textContent = 'Live'; }
+  if (state === 'err')  { dot.style.background = '#f44336'; label.textContent = 'Offline'; }
+  if (state === 'wait') { dot.style.background = '#ff9800'; label.textContent = 'Verbinde...'; }
+}
+
+function initFirebase() {
+  const isConfigured = !FIREBASE_CONFIG.apiKey.startsWith('PASTE');
+  if (!isConfigured) {
+    setSyncStatus('err');
+    document.getElementById('sync-label').textContent = 'Kein Firebase';
+    weekOffset = 0;
+    render();
+    setInterval(render, 60000);
+    return;
+  }
+
+  try {
+    firebase.initializeApp(FIREBASE_CONFIG);
+    dbRef = firebase.database().ref('appointments');
+
+    // Listen for real-time changes from any user
+    dbRef.on('value', snapshot => {
+      const data = snapshot.val();
+      if (data && Array.isArray(data) && data.length > 0) {
+        appointments = data;
+      } else if (!data) {
+        // First time: seed with default data
+        dbRef.set(appointments);
+      }
+      setSyncStatus('ok');
+      render();
+    }, err => {
+      console.error('Firebase read error:', err);
+      setSyncStatus('err');
+      render();
+    });
+
+    // Connection state indicator
+    firebase.database().ref('.info/connected').on('value', snap => {
+      setSyncStatus(snap.val() ? 'ok' : 'wait');
+    });
+
+  } catch(e) {
+    console.error('Firebase init error:', e);
+    setSyncStatus('err');
+    render();
+  }
+}
+
+// Close modal on overlay click
+document.getElementById('modal-overlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('modal-overlay')) closeModal();
+});
+
+// Close modal on Escape
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+});
+
+// Open on KW18 (anchor week = offset 0)
+weekOffset = 0;
+
+// Start Firebase (renders on first data event)
+initFirebase();
+
+// Refresh now-line every minute
+setInterval(render, 60000);
+</script>
+</body>
+</html>
