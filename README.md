@@ -1,21 +1,46 @@
-### How to Deploy to Netlify
+# Deutsche Bank Scheduler
 
-Since your project is a single static HTML file with Firebase, deploying it to Netlify is very straightforward.
+Single-file weekly scheduler for the browser.
 
-#### Option 1: Drag and Drop (Easiest)
-1. Go to [Netlify Drop](https://app.netlify.com/drop).
-2. Drag and drop your project folder (containing `db-scheduler.html`) into the browser window.
-3. Netlify will automatically deploy your site.
-4. Once uploaded, go to **Site settings** > **Domain management** to change the site name (e.g., `my-scheduler.netlify.app`).
-5. **Important:** Since your main file is named `db-scheduler.html`, your URL will be `your-site-name.netlify.app/db-scheduler`. If you want it to be the main page (`your-site-name.netlify.app/`), rename `db-scheduler.html` to `index.html` before uploading.
+## Run locally
 
-#### Option 2: Using Netlify CLI
-1. Install Netlify CLI: `npm install netlify-cli -g`
-2. Run `netlify deploy` in your project folder.
-3. Follow the prompts to create a new site.
-4. When asked for the "Publish directory", just press Enter (or use `.`).
+From this folder:
 
-#### Important Notes
-- **Firebase Security:** Make sure your Firebase Realtime Database rules are set correctly. Since you don't have authentication, you should at least ensure that only your app can write to it, or be aware that anyone with the URL can potentially modify the data.
-- **File Name:** As mentioned above, renaming `db-scheduler.html` to `index.html` is highly recommended so that it loads automatically when you visit your site URL.
-# Deutsche-Bank-Miles-and-More
+```bash
+python3 -m http.server 8001
+```
+
+Open:
+
+```text
+http://localhost:8001/db-scheduler.html
+```
+
+## Free live sharing with a colleague
+
+The app is local by default. To make edits appear live for both of you, host the page on a free static site first (for example Netlify or GitHub Pages), then use a free Firebase Realtime Database project:
+
+1. Create a Firebase project on the free tier.
+2. Enable **Realtime Database**.
+3. Copy the Firebase config values into `db-scheduler.html` inside the `SYNC.firebaseConfig` block.
+4. Set `SYNC.enabled = true`.
+5. Share the same `roomId` with your colleague so both browsers connect to the same live room.
+
+When sync is enabled, every save is written to the shared Firebase room and the other browser updates automatically.
+
+## Features
+
+- Mon–Fri week view
+- Create / edit / delete customer appointments
+- LocalStorage persistence
+- Optional realtime sync for live collaboration
+- Freiburg KW19 seed schedule and top summary
+- Week navigation
+
+## Reset saved data
+
+In the browser console:
+
+```js
+localStorage.removeItem('db_appts_v4'); location.reload();
+```

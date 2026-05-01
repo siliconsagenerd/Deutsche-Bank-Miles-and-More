@@ -1,700 +1,863 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DB Einsatzplan — Vishrut Pandey</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Deutsche Bank</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
 
   :root {
-    --db-blue: #003d7a;
-    --db-red: #e30613;
-    --db-light: #f8fafc;
-    --db-border: #e2e8f0;
-    --db-text: #1e293b;
-    --db-muted: #64748b;
-    --db-white: #ffffff;
-    --db-green: #059669;
-    --db-orange: #d97706;
-    --slot-h: 52px;
-    --hour-w: 90px;
-    --label-w: 180px;
-    --work-start: 8;
-    --work-end: 19;
-    
-    /* Enhanced color palette */
-    --bg-gradient: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
-    --shadow-soft: 0 1px 3px rgba(0, 61, 122, 0.08);
-    --shadow-medium: 0 4px 12px rgba(0, 61, 122, 0.12);
-    --shadow-strong: 0 8px 25px rgba(0, 61, 122, 0.15);
+    --db-blue:#003d7a; --db-red:#e30613; --db-light:#f8fafc; --db-border:#e2e8f0;
+    --db-text:#1e293b; --db-muted:#64748b; --db-white:#fff; --db-green:#059669; --db-orange:#d97706;
+    --slot-h:52px; --work-start:8; --work-end:19;
+    --bg-gradient:linear-gradient(135deg,#f8fafc 0%,#e2e8f0 100%);
+    --shadow-soft:0 1px 3px rgba(0,61,122,.08);
+    --shadow-medium:0 4px 12px rgba(0,61,122,.12);
+    --shadow-strong:0 8px 25px rgba(0,61,122,.15);
   }
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'IBM Plex Sans',sans-serif; background:var(--bg-gradient); color:var(--db-text); min-height:100vh; }
+  button, input, select, textarea { font:inherit; }
+  button { cursor:pointer; }
 
-  body {
-    font-family: 'IBM Plex Sans', sans-serif;
-    background: var(--bg-gradient);
-    color: var(--db-text);
-    min-height: 100vh;
-  }
-
-  /* ── HEADER ── */
   header {
-    background: linear-gradient(135deg, var(--db-blue) 0%, #002c5a 100%);
-    color: white;
-    padding: 0 32px;
-    height: 64px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    box-shadow: var(--shadow-strong);
+    position:sticky; top:0; z-index:100;
+    height:64px; padding:0 32px;
+    display:flex; align-items:center; justify-content:space-between;
+    color:#fff; background:linear-gradient(135deg,var(--db-blue) 0%,#002c5a 100%); box-shadow:var(--shadow-strong);
   }
-  .logo {
-    display: flex;
-    align-items: center;
-    gap: 14px;
+  .logo { display:flex; align-items:center; gap:14px; min-width:0; }
+  .brand-text { font-size:17px; font-weight:700; letter-spacing:.2px; white-space:nowrap; }
+  .header-right { display:flex; align-items:center; gap:12px; }
+  .brand-right { font-size:15px; font-weight:700; letter-spacing:.2px; white-space:nowrap; }
+  .status {
+    display:flex; align-items:center; gap:6px; font-size:11px; opacity:.8;
+    padding:6px 10px; border:1px solid rgba(255,255,255,.18); border-radius:999px; background:rgba(255,255,255,.08);
   }
-  .logo-mark {
-    width: 38px; height: 38px;
-    background: linear-gradient(135deg, var(--db-red) 0%, #c20510 100%);
-    border-radius: 6px;
-    display: flex; align-items: center; justify-content: center;
-    font-family: 'IBM Plex Mono', monospace;
-    font-weight: 500;
-    font-size: 14px;
-    letter-spacing: 1px;
-    color: white;
-    flex-shrink: 0;
-    box-shadow: 0 2px 8px rgba(227, 6, 19, 0.3);
-  }
-  .logo-text { font-size: 16px; font-weight: 600; letter-spacing: .3px; }
-  .logo-sub { font-size: 11px; font-weight: 300; opacity: .85; margin-top: 2px; }
-  .header-right { display: flex; align-items: center; gap: 12px; }
+  .status-dot { width:8px; height:8px; border-radius:50%; background:#10b981; }
   .kw-badge {
-    background: rgba(255,255,255,.12);
-    border: 1px solid rgba(255,255,255,.2);
-    border-radius: 6px;
-    padding: 6px 14px;
-    font-size: 13px;
-    font-weight: 500;
-    letter-spacing: .5px;
-    backdrop-filter: blur(10px);
+    background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.2); border-radius:6px; padding:6px 14px;
+    font-size:13px; font-weight:500; letter-spacing:.5px; backdrop-filter:blur(10px);
   }
   .btn-add {
-    background: linear-gradient(135deg, var(--db-red) 0%, #c20510 100%);
-    color: white;
-    border: none;
-    border-radius: 6px;
-    padding: 10px 20px;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    font-family: inherit;
-    letter-spacing: .3px;
-    transition: all .2s ease;
-    box-shadow: 0 2px 8px rgba(227, 6, 19, 0.25);
+    background:linear-gradient(135deg,var(--db-red) 0%,#c20510 100%); color:#fff; border:none; border-radius:6px;
+    padding:10px 20px; font-size:13px; font-weight:600; letter-spacing:.3px; box-shadow:0 2px 8px rgba(227,6,19,.25);
+    transition:all .2s ease;
   }
-  .btn-add:hover { 
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(227, 6, 19, 0.35);
-  }
+  .btn-add:hover { transform:translateY(-1px); box-shadow:0 4px 12px rgba(227,6,19,.35); }
 
-  /* ── MAIN ── */
-  main { padding: 28px 32px; background: transparent; }
-
-  /* ── WEEK NAV ── */
-  .week-nav {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    margin-bottom: 24px;
-  }
-  .week-label {
-    font-size: 22px;
-    font-weight: 600;
-    color: var(--db-blue);
-    min-width: 260px;
-  }
-  .week-sub { 
-    font-size: 13px; 
-    font-weight: 400; 
-    color: var(--db-muted); 
-    margin-top: 2px; 
-  }
+  main { padding:28px 32px; }
+  .week-nav { display:flex; align-items:center; gap:16px; margin-bottom:24px; }
   .nav-btn {
-    background: var(--db-white);
-    border: 1.5px solid var(--db-border);
-    border-radius: 6px;
-    width: 38px; height: 38px;
-    cursor: pointer;
-    font-size: 16px;
-    color: var(--db-blue);
-    display: flex; align-items: center; justify-content: center;
-    transition: all .2s ease;
-    box-shadow: var(--shadow-soft);
+    width:38px; height:38px; border-radius:6px; border:1.5px solid var(--db-border); background:#fff; color:var(--db-blue);
+    display:flex; align-items:center; justify-content:center; box-shadow:var(--shadow-soft); transition:all .2s ease;
   }
-  .nav-btn:hover { 
-    border-color: var(--db-blue); 
-    background: var(--db-light);
-    transform: translateY(-1px);
-    box-shadow: var(--shadow-medium);
-  }
+  .nav-btn:hover { border-color:var(--db-blue); background:var(--db-light); transform:translateY(-1px); box-shadow:var(--shadow-medium); }
+  .week-label { font-size:22px; font-weight:600; color:var(--db-blue); min-width:260px; }
+  .week-sub { font-size:13px; font-weight:400; color:var(--db-muted); margin-top:2px; }
 
-  /* ── CALENDAR GRID ── */
-  .calendar-wrap {
-    background: var(--db-white);
-    border-radius: 12px;
-    border: 1.5px solid var(--db-border);
-    overflow: hidden;
-    box-shadow: var(--shadow-medium);
+  .week-summary {
+    display:grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap:12px;
+    margin-bottom:20px;
   }
+  .summary-card {
+    background:#fff;
+    border:1px solid var(--db-border);
+    border-radius:10px;
+    padding:12px 14px;
+    box-shadow:var(--shadow-soft);
+  }
+  .summary-day { font-size:14px; font-weight:800; color:var(--db-blue); text-transform:uppercase; letter-spacing:.5px; line-height:1.1; }
+  .summary-date { font-size:13px; color:var(--db-muted); margin-top:4px; font-weight:500; line-height:1.1; }
+  .summary-label { font-size:11px; color:var(--db-muted); text-transform:uppercase; letter-spacing:.4px; margin-top:10px; }
+  .summary-value { font-size:13px; font-weight:600; color:var(--db-text); margin-top:3px; }
+  .summary-muted { font-size:12px; color:var(--db-muted); margin-top:3px; }
+  .summary-empty { font-size:12px; color:var(--db-muted); margin-top:10px; }
 
-  /* Day header row */
-  .day-header-row {
-    display: grid;
-    grid-template-columns: 64px repeat(5, 1fr);
-    border-bottom: 2px solid var(--db-border);
-    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
-  }
-  .day-header-cell {
-    padding: 16px;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--db-muted);
-    letter-spacing: .4px;
-    border-right: 1px solid var(--db-border);
-    text-transform: uppercase;
-    text-align: center;
-  }
-  .day-header-cell:last-child { border-right: none; }
-  .day-header-cell.today {
-    color: var(--db-blue);
-    background: linear-gradient(135deg, rgba(0,61,122,.08) 0%, rgba(0,61,122,.05) 100%);
-  }
-  .day-header-cell .day-num {
-    font-size: 24px;
-    font-weight: 400;
-    color: var(--db-text);
-    display: block;
-    margin-top: 4px;
-  }
-  .day-header-cell.today .day-num {
-    color: var(--db-red);
-    font-weight: 600;
-  }
-  .time-corner { border-right: 1px solid var(--db-border); }
+  .calendar-wrap { background:#fff; border-radius:12px; border:1.5px solid var(--db-border); overflow:hidden; box-shadow:var(--shadow-medium); }
+  .day-header-row, .grid-body { display:grid; grid-template-columns:64px repeat(5, 1fr); }
+  .day-header-row { border-bottom:2px solid var(--db-border); background:linear-gradient(135deg,#f8fafc 0%,#f1f5f9 100%); }
+   .day-header-cell {
+     padding:12px 14px; border-right:1px solid var(--db-border); text-align:center; text-transform:uppercase;
+     font-size:13px; font-weight:600; letter-spacing:.4px; color:var(--db-muted);
+   }
+   .day-header-cell:last-child { border-right:none; }
+   .day-header-cell.today { color:var(--db-blue); background:linear-gradient(135deg,rgba(0,61,122,.08) 0%,rgba(0,61,122,.05) 100%); }
+   .day-header-cell .day-num { display:block; margin-top:4px; font-size:24px; font-weight:400; color:var(--db-text); }
+   .day-header-cell.today .day-num { color:var(--db-red); font-weight:600; }
+   .day-header-cell .day-employee { display:block; margin-top:8px; font-size:11px; font-weight:500; color:var(--db-blue); text-transform:capitalize; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .day-header-cell .day-shift { display:block; margin-top:4px; font-size:10px; font-weight:600; color:var(--db-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .time-corner { border-right:1px solid var(--db-border); }
 
-  /* Grid body */
-  .grid-body {
-    display: grid;
-    grid-template-columns: 64px repeat(5, 1fr);
-    position: relative;
-  }
-
-  /* Time labels column */
-  .time-col {
-    display: flex;
-    flex-direction: column;
-    border-right: 1px solid var(--db-border);
-    background: linear-gradient(180deg, #fafbfc 0%, #f8fafc 100%);
-  }
+  .time-col { display:flex; flex-direction:column; border-right:1px solid var(--db-border); background:linear-gradient(180deg,#fafbfc 0%,#f8fafc 100%); }
   .time-slot {
-    height: var(--slot-h);
-    display: flex;
-    align-items: flex-start;
-    justify-content: flex-end;
-    padding: 8px 10px 0 0;
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 11px;
-    color: var(--db-muted);
-    border-bottom: 1px solid #f1f5f9;
-    flex-shrink: 0;
-    font-weight: 500;
+    height:var(--slot-h); flex:0 0 auto; display:flex; align-items:flex-start; justify-content:flex-end; padding:8px 10px 0 0;
+    border-bottom:1px solid #f1f5f9; color:var(--db-muted); font-family:'IBM Plex Mono',monospace; font-size:11px; font-weight:500;
   }
 
-  /* Day columns */
-  .day-col {
-    position: relative;
-    border-right: 1px solid var(--db-border);
-    min-height: calc(var(--slot-h) * 11);
-    background: linear-gradient(180deg, #ffffff 0%, #fafbfc 100%);
-  }
-  .day-col:last-child { border-right: none; }
+   .day-col {
+     position:relative; min-height:calc(var(--slot-h) * 11); border-right:1px solid var(--db-border);
+     background:linear-gradient(180deg,#fff 0%,#fafbfc 100%); overflow:hidden;
+   }
+   .day-col:last-child { border-right:none; }
+   .day-col.empty { cursor:pointer; }
+   .day-col.empty:hover { background:linear-gradient(180deg,#fff 0%,#f8fbff 100%); }
+   .work-hours-bg {
+     position:absolute; top:0; left:0; right:0; background:linear-gradient(135deg,rgba(0,61,122,.03) 0%,rgba(0,61,122,.02) 100%);
+     border-right:2px solid rgba(0,61,122,.06); pointer-events:none; z-index:1;
+   }
 
-  /* Hour lines */
-  .hour-line {
-    position: absolute;
-    left: 0; right: 0;
-    height: 1px;
-    background: #f1f5f9;
-    pointer-events: none;
-  }
-  .hour-line.half {
-    background: #f8fafc;
-  }
+  .hour-line { position:absolute; left:0; right:0; height:1px; background:#f1f5f9; pointer-events:none; }
+  .hour-line.half { background:#f8fafc; }
+  .now-line { position:absolute; left:0; right:0; height:3px; background:linear-gradient(90deg,var(--db-red) 0%,#ff4757 100%); z-index:5; pointer-events:none; border-radius:2px; box-shadow:0 2px 8px rgba(227,6,19,.3); }
+  .now-dot { position:absolute; left:-6px; top:-6px; width:12px; height:12px; background:var(--db-red); border:2px solid #fff; border-radius:50%; box-shadow:0 2px 8px rgba(227,6,19,.4); }
 
-  /* Background zone bands - keeping them subtle */
-  .zone-band {
-    position: absolute;
-    left: 0; right: 0;
-    pointer-events: none;
-    z-index: 0;
-  }
-  .zone-band.zone-off {
-    background: linear-gradient(180deg, rgba(248, 250, 252, 0.5) 0%, rgba(241, 245, 249, 0.3) 100%);
-  }
-  .zone-band.zone-free {
-    background: transparent;
-  }
-  .zone-band.zone-work {
-    background: transparent;
-  }
-
-  /* Appointment blocks - Enhanced styling */
-  .appt-block {
-    position: absolute;
-    left: 6px;
-    right: 6px;
-    border-radius: 8px;
-    padding: 8px 12px;
-    cursor: pointer;
-    overflow: hidden;
-    transition: all .2s ease;
-    border-left: 4px solid;
-    z-index: 2;
-    box-shadow: var(--shadow-soft);
-  }
-  .appt-block:hover {
-    transform: scale(1.02) translateY(-1px);
-    z-index: 10;
-    box-shadow: var(--shadow-medium);
-  }
-  
-  /* Einsatz blocks - Professional blue */
-  .appt-block.type-einsatz {
-    background: linear-gradient(135deg, rgba(59, 130, 246, 0.15) 0%, rgba(59, 130, 246, 0.08) 100%);
-    border-left-color: #3b82f6;
-    color: #1e40af;
-    display: flex;
-    align-items: flex-end;
-    border: 1px solid rgba(59, 130, 246, 0.2);
-  }
-  
-  /* Meeting blocks - Warm red */
-  .appt-block.type-meeting {
-    background: linear-gradient(135deg, rgba(239, 68, 68, 0.12) 0%, rgba(239, 68, 68, 0.06) 100%);
-    border-left-color: #ef4444;
-    color: #dc2626;
-    border: 1px solid rgba(239, 68, 68, 0.2);
-  }
-  
-  /* Break blocks - Warm orange */
-  .appt-block.type-break {
-    background: linear-gradient(135deg, rgba(245, 158, 11, 0.15) 0%, rgba(245, 158, 11, 0.08) 100%);
-    border-left-color: #f59e0b;
-    color: #d97706;
-    border: 1px solid rgba(245, 158, 11, 0.2);
-  }
-  
-  /* Other blocks - Fresh green */
-  .appt-block.type-other {
-    background: linear-gradient(135deg, rgba(34, 197, 94, 0.12) 0%, rgba(34, 197, 94, 0.06) 100%);
-    border-left-color: #22c55e;
-    color: #16a34a;
-    border: 1px solid rgba(34, 197, 94, 0.2);
-  }
-  
-  .appt-title {
-    font-size: 12px;
-    font-weight: 600;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .appt-time {
-    font-size: 10px;
-    font-family: 'IBM Plex Mono', monospace;
-    opacity: .85;
-    margin-top: 3px;
-    font-weight: 500;
-  }
-  .appt-loc {
-    font-size: 10px;
-    opacity: .75;
-    margin-top: 2px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  
-  /* Hide text for einsatz blocks except for the time at the bottom */
-  .appt-block.type-einsatz .appt-title,
-  .appt-block.type-einsatz .appt-loc {
-    display: none;
-  }
-
-  .appt-block.type-einsatz .appt-time {
-    margin-top: auto;
-    font-size: 11px;
-    font-weight: 600;
-    color: #1e40af;
-    opacity: 1;
-  }
-
-  /* Today line */
-  .now-line {
-    position: absolute;
-    left: 0; right: 0;
-    height: 3px;
-    background: linear-gradient(90deg, var(--db-red) 0%, #ff4757 100%);
-    z-index: 5;
-    pointer-events: none;
-    border-radius: 2px;
-    box-shadow: 0 2px 8px rgba(227, 6, 19, 0.3);
-  }
-  .now-dot {
-    position: absolute;
-    left: -6px;
-    top: -6px;
-    width: 12px; height: 12px;
-    background: var(--db-red);
-    border-radius: 50%;
-    border: 2px solid white;
-    box-shadow: 0 2px 8px rgba(227, 6, 19, 0.4);
-  }
-
-  /* ── MODAL ── */
-  .overlay {
-    display: none;
-    position: fixed; inset: 0;
-    background: rgba(0,0,0,.5);
-    backdrop-filter: blur(4px);
-    z-index: 200;
-    align-items: center;
-    justify-content: center;
-  }
-  .overlay.open { display: flex; }
-  .modal {
-    background: white;
-    border-radius: 12px;
-    width: 440px;
-    max-width: 95vw;
-    box-shadow: var(--shadow-strong);
-    overflow: hidden;
-    transform: scale(0.95);
-    animation: modalIn 0.2s ease forwards;
-  }
-  
-  @keyframes modalIn {
-    to {
-      transform: scale(1);
+    .appt-block {
+      position:absolute; left:6px; right:6px; border-radius:10px; padding:9px 12px; cursor:pointer; overflow:hidden; z-index:3;
+      transition:all .2s ease; border:1px solid transparent; box-shadow:var(--shadow-medium);
     }
-  }
-  
-  .modal-header {
-    background: linear-gradient(135deg, var(--db-blue) 0%, #002c5a 100%);
-    color: white;
-    padding: 20px 24px;
-    font-size: 15px;
-    font-weight: 600;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .modal-close {
-    background: none;
-    border: none;
-    color: white;
-    font-size: 20px;
-    cursor: pointer;
-    line-height: 1;
-    opacity: .8;
-    width: 28px;
-    height: 28px;
-    border-radius: 4px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all .15s ease;
-  }
-  .modal-close:hover { 
-    opacity: 1; 
-    background: rgba(255,255,255,.1);
-  }
-  .modal-body { padding: 28px 24px; }
-  .form-row { margin-bottom: 18px; }
-  .form-row label {
-    display: block;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--db-muted);
-    text-transform: uppercase;
-    letter-spacing: .5px;
-    margin-bottom: 8px;
-  }
-  .form-row input,
-  .form-row select,
-  .form-row textarea {
-    width: 100%;
-    border: 1.5px solid var(--db-border);
-    border-radius: 8px;
-    padding: 12px 14px;
-    font-size: 14px;
-    font-family: inherit;
-    color: var(--db-text);
-    background: white;
-    transition: all .15s ease;
-    outline: none;
-  }
-  .form-row input:focus,
-  .form-row select:focus,
-  .form-row textarea:focus {
-    border-color: var(--db-blue);
-    box-shadow: 0 0 0 3px rgba(0, 61, 122, 0.1);
-  }
-  .form-row textarea { resize: vertical; height: 80px; }
-  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  .modal-footer {
-    padding: 20px 24px;
-    border-top: 1px solid var(--db-border);
-    display: flex;
-    justify-content: flex-end;
-    gap: 12px;
-    background: var(--db-light);
-  }
-  .btn-cancel {
-    background: white;
-    border: 1.5px solid var(--db-border);
-    border-radius: 8px;
-    padding: 10px 20px;
-    font-size: 13px;
-    font-family: inherit;
-    cursor: pointer;
-    color: var(--db-text);
-    transition: all .15s ease;
-    font-weight: 500;
-  }
-  .btn-cancel:hover { 
-    border-color: var(--db-blue); 
-    background: var(--db-light);
-  }
-  .btn-save {
-    background: linear-gradient(135deg, var(--db-blue) 0%, #002c5a 100%);
-    color: white;
-    border: none;
-    border-radius: 8px;
-    padding: 10px 24px;
-    font-size: 13px;
-    font-weight: 600;
-    font-family: inherit;
-    cursor: pointer;
-    transition: all .15s ease;
-    box-shadow: var(--shadow-soft);
-  }
-  .btn-save:hover { 
-    transform: translateY(-1px);
-    box-shadow: var(--shadow-medium);
-  }
-  .btn-delete {
-    background: white;
-    border: 1.5px solid #fecaca;
-    border-radius: 8px;
-    padding: 10px 20px;
-    font-size: 13px;
-    font-family: inherit;
-    cursor: pointer;
-    color: var(--db-red);
-    margin-right: auto;
-    transition: all .15s ease;
-    font-weight: 500;
-  }
-  .btn-delete:hover { 
-    background: #fef2f2; 
-    border-color: #fca5a5;
-  }
+    .appt-block:hover { transform:translateY(-1px); z-index:10; box-shadow:var(--shadow-strong); }
+    .appt-block.type-einsatz {
+      background:linear-gradient(135deg,rgba(27,77,140,.20) 0%,rgba(27,77,140,.30) 100%);
+      border-color:rgba(27,77,140,.34); cursor:default;
+    }
+    .appt-block.type-einsatz:hover { transform:none; }
+    .appt-block.type-break {
+      background:linear-gradient(135deg,rgba(217,119,6,.26) 0%,rgba(217,119,6,.18) 100%);
+      border-color:rgba(217,119,6,.32);
+    }
+    .appt-block.type-meeting { background:linear-gradient(135deg,rgba(239,68,68,.22) 0%,rgba(239,68,68,.14) 100%); border-color:rgba(239,68,68,.28); color:#8b1d1d; }
+    .appt-block.type-other { background:linear-gradient(135deg,rgba(34,197,94,.20) 0%,rgba(34,197,94,.12) 100%); border-color:rgba(34,197,94,.26); color:#0f7a38; }
+   .appt-title { font-size:12px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+   .appt-time { font-size:11px; font-family:'IBM Plex Mono',monospace; opacity:.95; margin-top:4px; font-weight:700; }
+   .appt-loc { font-size:10px; opacity:.78; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+   .appt-block.type-einsatz { display:flex; flex-direction:column; justify-content:space-between; }
+   .appt-block.type-einsatz .appt-title { display:none; }
+   .appt-block.type-einsatz .appt-loc { display:none; }
+   .appt-block.type-einsatz .appt-time { font-size:11px; align-self:flex-start; margin-top:0; }
+   .appt-block.type-break .appt-title { color:#8a4b00; }
+   .appt-block.type-break .appt-time { color:#8a4b00; }
 
-  /* ── LEGEND ── */
   .legend {
-    display: flex;
-    gap: 24px;
-    margin-top: 20px;
-    flex-wrap: wrap;
-    padding: 16px;
-    background: white;
-    border-radius: 8px;
-    border: 1px solid var(--db-border);
-    box-shadow: var(--shadow-soft);
+    display:flex; gap:24px; margin-top:20px; flex-wrap:wrap; padding:16px; background:#fff; border-radius:8px; border:1px solid var(--db-border); box-shadow:var(--shadow-soft);
   }
-  .legend-item {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 13px;
-    color: var(--db-text);
-    font-weight: 500;
+  .legend-item { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--db-text); font-weight:500; }
+  .legend-dot { width:14px; height:14px; border-radius:4px; border-left:4px solid; box-shadow:var(--shadow-soft); }
+  .legend-dot.type-einsatz { background:linear-gradient(135deg,rgba(59,130,246,.15) 0%,rgba(59,130,246,.08) 100%); border-left-color:#3b82f6; }
+  .legend-dot.type-meeting { background:linear-gradient(135deg,rgba(239,68,68,.12) 0%,rgba(239,68,68,.06) 100%); border-left-color:#ef4444; }
+  .legend-dot.type-break { background:linear-gradient(135deg,rgba(245,158,11,.15) 0%,rgba(245,158,11,.08) 100%); border-left-color:#f59e0b; }
+  .legend-dot.type-other { background:linear-gradient(135deg,rgba(34,197,94,.12) 0%,rgba(34,197,94,.06) 100%); border-left-color:#22c55e; }
+
+  .overlay {
+    display:none; position:fixed; inset:0; background:rgba(0,0,0,.5); backdrop-filter:blur(4px); z-index:200; align-items:center; justify-content:center;
   }
-  .legend-dot {
-    width: 14px; height: 14px;
-    border-radius: 4px;
-    border-left: 4px solid;
-    box-shadow: var(--shadow-soft);
+  .overlay.open { display:flex; }
+  .modal { width:min(440px,95vw); background:#fff; border-radius:12px; overflow:hidden; box-shadow:var(--shadow-strong); transform:scale(.95); animation:modalIn .2s ease forwards; }
+  @keyframes modalIn { to { transform:scale(1); } }
+  .modal-header { background:linear-gradient(135deg,var(--db-blue) 0%,#002c5a 100%); color:#fff; padding:20px 24px; display:flex; align-items:center; justify-content:space-between; font-size:15px; font-weight:600; }
+  .modal-close { width:28px; height:28px; border:none; border-radius:4px; color:#fff; background:none; font-size:20px; line-height:1; opacity:.8; display:flex; align-items:center; justify-content:center; }
+  .modal-close:hover { opacity:1; background:rgba(255,255,255,.1); }
+  .modal-body { padding:28px 24px; }
+  .modal-footer { padding:20px 24px; border-top:1px solid var(--db-border); display:flex; justify-content:flex-end; gap:12px; background:var(--db-light); }
+  .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .form-row { margin-bottom:18px; }
+  .form-row.compact { margin-bottom:14px; }
+  .form-row label {
+    display:block; margin-bottom:8px; font-size:12px; font-weight:600; color:var(--db-muted); text-transform:uppercase; letter-spacing:.5px;
   }
-  
-  .legend-dot.type-einsatz { 
-    background: linear-gradient(135deg, rgba(59, 130, 246, 0.15) 0%, rgba(59, 130, 246, 0.08) 100%); 
-    border-left-color: #3b82f6; 
+  .form-row input, .form-row select, .form-row textarea {
+    width:100%; border:1.5px solid var(--db-border); border-radius:8px; padding:12px 14px; font-size:14px; color:var(--db-text); background:#fff; outline:none; transition:all .15s ease;
   }
-  .legend-dot.type-meeting { 
-    background: linear-gradient(135deg, rgba(239, 68, 68, 0.12) 0%, rgba(239, 68, 68, 0.06) 100%); 
-    border-left-color: #ef4444; 
+  .form-row input:focus, .form-row select:focus, .form-row textarea:focus { border-color:var(--db-blue); box-shadow:0 0 0 3px rgba(0,61,122,.1); }
+  .form-row textarea { resize:vertical; height:80px; }
+  .check-grid { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:12px; }
+  .check-item {
+    display:flex; align-items:center; gap:10px; padding:12px 14px; border:1.5px solid var(--db-border);
+    border-radius:8px; background:#fff;
   }
-  .legend-dot.type-other { 
-    background: linear-gradient(135deg, rgba(34, 197, 94, 0.12) 0%, rgba(34, 197, 94, 0.06) 100%); 
-    border-left-color: #22c55e; 
+  .check-item input { width:16px; height:16px; accent-color:var(--db-blue); }
+  .check-item span { font-size:14px; color:var(--db-text); }
+  .btn-cancel, .btn-save, .btn-delete {
+    border-radius:8px; padding:10px 20px; font-size:13px; font-weight:500; transition:all .15s ease;
+  }
+  .btn-cancel { background:#fff; border:1.5px solid var(--db-border); color:var(--db-text); }
+  .btn-cancel:hover { border-color:var(--db-blue); background:var(--db-light); }
+  .btn-save { background:linear-gradient(135deg,var(--db-blue) 0%,#002c5a 100%); color:#fff; border:none; box-shadow:var(--shadow-soft); font-weight:600; }
+  .btn-save:hover { transform:translateY(-1px); box-shadow:var(--shadow-medium); }
+  .btn-delete { margin-right:auto; background:#fff; border:1.5px solid #fecaca; color:var(--db-red); }
+  .btn-delete:hover { background:#fef2f2; border-color:#fca5a5; }
+
+  @media (max-width: 900px) {
+    header { padding:0 16px; gap:12px; }
+    main { padding:20px 16px 28px; }
+    .week-nav { flex-wrap:wrap; }
+    .week-label { min-width:unset; font-size:20px; }
+    .form-grid { grid-template-columns:1fr; }
   }
 </style>
-<!-- Firebase CDN -->
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 </head>
 <body>
-
-<!-- HEADER -->
 <header>
   <div class="logo">
-    <div class="logo-mark">DB</div>
-    <div>
-      <div class="logo-text">Einsatzplan</div>
-      <div class="logo-sub">Vishrut Pandey</div>
-    </div>
+    <div class="brand-text">Deutsche Bank</div>
   </div>
   <div class="header-right">
-    <span id="sync-status" title="Sync status" style="font-size:11px;opacity:.7;display:flex;align-items:center;gap:5px;">
-      <span id="sync-dot" style="width:8px;height:8px;border-radius:50%;background:#aaa;display:inline-block;"></span>
-      <span id="sync-label">Verbinde...</span>
-    </span>
-    <span class="kw-badge" id="kw-badge">KW 18</span>
-    <button class="btn-add" onclick="openModal()">+ Eintrag</button>
+    <div class="status"><span class="status-dot" id="status-dot"></span><span id="status-label">Local</span></div>
+    <span class="kw-badge" id="kw-badge">KW 00</span>
+    <button class="btn-add" id="btn-add">+ Termin</button>
+    <div class="brand-right" aria-label="Miles and More">Miles &amp; More</div>
   </div>
 </header>
 
 <main>
-  <!-- Week navigation -->
   <div class="week-nav">
-    <button class="nav-btn" onclick="shiftWeek(-1)">&#8249;</button>
+    <button class="nav-btn" id="prev-week" aria-label="Vorherige Woche">&#8249;</button>
     <div>
       <div class="week-label" id="week-label">Woche wird geladen...</div>
       <div class="week-sub" id="week-sub"></div>
     </div>
-    <button class="nav-btn" onclick="shiftWeek(1)">&#8250;</button>
+    <button class="nav-btn" id="next-week" aria-label="Nächste Woche">&#8250;</button>
   </div>
 
-  <!-- Calendar -->
-  <div class="calendar-wrap">
+  <section class="week-summary" id="week-summary" aria-label="Freiburg-Schichtübersicht"></section>
+
+  <section class="calendar-wrap" aria-label="Wochenplan">
     <div class="day-header-row" id="day-header-row">
       <div class="time-corner day-header-cell"></div>
-      <!-- filled by JS -->
     </div>
-    <div class="grid-body" id="grid-body">
-      <!-- filled by JS -->
-    </div>
-  </div>
+    <div class="grid-body" id="grid-body"></div>
+  </section>
 
-  <!-- Legend -->
-  <div class="legend">
+  <section class="legend" aria-label="Legende">
     <div class="legend-item"><div class="legend-dot type-einsatz"></div> Einsatzzeit</div>
     <div class="legend-item"><div class="legend-dot type-meeting"></div> Termin / Meeting</div>
+    <div class="legend-item"><div class="legend-dot type-break"></div> Pause</div>
     <div class="legend-item"><div class="legend-dot type-other"></div> Sonstiges</div>
-  </div>
+  </section>
 </main>
 
-<!-- ADD / EDIT MODAL -->
-<div class="overlay" id="modal-overlay">
+<div class="overlay" id="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
   <div class="modal">
     <div class="modal-header">
-      <span id="modal-title">Neuer Eintrag</span>
-      <button class="modal-close" onclick="closeModal()">&times;</button>
+      <span id="modal-title">Neuer Termin</span>
+      <button class="modal-close" id="btn-close" aria-label="Schließen">&times;</button>
     </div>
     <div class="modal-body">
       <div class="form-grid">
         <div class="form-row">
-          <label>Name</label>
-          <input id="f-name" type="text" placeholder="Vor- und Nachname">
+          <label for="f-name">Kundenname</label>
+          <input id="f-name" type="text" placeholder="Vor- und Nachname" />
         </div>
         <div class="form-row">
-          <label>E-Mail</label>
-          <input id="f-email" type="email" placeholder="name@db.com">
+          <label for="f-email">E-Mail</label>
+          <input id="f-email" type="email" placeholder="name@example.de" />
         </div>
       </div>
-      <div class="form-row">
-        <label>Titel</label>
-        <input id="f-title" type="text" placeholder="z.B. Einsatz Freiburg">
-      </div>
-      <div class="form-row">
-        <label>Typ</label>
-        <select id="f-type">
-          <option value="meeting">Meeting / Termin</option>
-          <option value="break">Pause</option>
-          <option value="other">Sonstiges</option>
+      <div class="form-row compact">
+        <label for="f-customer-type">Kundentyp</label>
+        <select id="f-customer-type">
+          <option value="privat">Privatkunde</option>
+          <option value="selbstaendig">Selbständig</option>
+          <option value="unternehmer">Unternehmer</option>
         </select>
       </div>
+      <div class="check-grid">
+        <label class="check-item" for="f-mm-card">
+          <input id="f-mm-card" type="checkbox" />
+          <span>Miles &amp; More Card Holder</span>
+        </label>
+        <label class="check-item" for="f-new-customer">
+          <input id="f-new-customer" type="checkbox" />
+          <span>Neukunde</span>
+        </label>
+        <label class="check-item" for="f-db-account">
+          <input id="f-db-account" type="checkbox" />
+          <span>DB-Konto vorhanden</span>
+        </label>
+      </div>
       <div class="form-row">
-        <label>Datum</label>
-        <input id="f-date" type="date">
+        <label for="f-date">Datum</label>
+        <input id="f-date" type="date" />
       </div>
       <div class="form-grid">
         <div class="form-row">
-          <label>Von</label>
-          <input id="f-start" type="time" step="900">
+          <label for="f-start">Von</label>
+          <input id="f-start" type="text" inputmode="numeric" autocomplete="off" placeholder="z.B. 9:30 oder 9.30" />
         </div>
         <div class="form-row">
-          <label>Bis</label>
-          <input id="f-end" type="time" step="900">
+          <label for="f-end">Bis</label>
+          <input id="f-end" type="text" inputmode="numeric" autocomplete="off" placeholder="z.B. 17:00 oder 17.00" />
         </div>
-      </div>
-      <div class="form-row">
-        <label>Ort / Filiale</label>
-        <input id="f-loc" type="text" placeholder="z.B. Freiburg-Rotteckring">
-      </div>
-      <div class="form-row">
-        <label>Notiz</label>
-        <textarea id="f-note" placeholder="Optional..."></textarea>
       </div>
     </div>
     <div class="modal-footer">
-      <button class="btn-delete" id="btn-delete" onclick="deleteEntry()" style="display:none">Löschen</button>
-      <button class="btn-cancel" onclick="closeModal()">Abbrechen</button>
-      <button class="btn-save" onclick="saveEntry()">Speichern</button>
+      <button class="btn-delete" id="btn-delete" style="display:none">Löschen</button>
+      <button class="btn-cancel" id="btn-cancel">Abbrechen</button>
+      <button class="btn-save" id="btn-save">Speichern</button>
     </div>
   </div>
 </div>
 
 <script>
-// ── CONFIG ──────────────────────────────────────────────────────────────
-const WORK_START = 8;
-const WORK_END   = 19;
-const HOURS      = WORK_END - WORK_START;
-const SLOT_H     = 52;
-const DAYS       = ['Mo','Di','Mi','Do','Fr'];
+(() => {
+  const STORAGE_KEY = 'db_appts_v4';
+  const SYNC = {
+    enabled: true, // ✅ Live sync enabled!
+    roomId: 'shared-room',
+    firebaseConfig: {
+      apiKey: 'AIzaSyDtOB3wdQUhBGagPDkCSDXvMzqqN10p-mE',
+      authDomain: 'deutsche-bank-miles-and-more.firebaseapp.com',
+      databaseURL: 'https://deutsche-bank-miles-and-more-default-rtdb.europe-west1.firebasedatabase.app',
+      projectId: 'deutsche-bank-miles-and-more',
+      appId: '1:28173265446:web:025b5e131ecf3b23fdd4e7'
+    }
+  };
+  const CLIENT_ID = (typeof crypto !== 'undefined' && crypto.randomUUID)
+    ? crypto.randomUUID()
+    : `client-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+  let syncStarted = false;
+  let syncDb = null;
+  let syncRef = null;
+  let applyingRemote = false;
+  const DAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr'];
+  const WORK_START = 8;
+  const WORK_END = 19;
+  const HOURS = WORK_END - WORK_START;
+  const SLOT_H = 52;
+  const DAY_NAMES = ['So','Mo','Di','Mi','Do','Fr','Sa'];
 
-// ── INITIAL DATA ────────────────────────────────────────────────────────
-let appointments = JSON.parse(localStorage.getItem('db_appts_v4') || 'null') || [
+  const els = {
+    dayHeaderRow: document.getElementById('day-header-row'),
+    gridBody: document.getElementById('grid-body'),
+    weekLabel: document.getElementById('week-label'),
+    weekSub: document.getElementById('week-sub'),
+    weekSummary: document.getElementById('week-summary'),
+    kwBadge: document.getElementById('kw-badge'),
+    statusLabel: document.getElementById('status-label'),
+    statusDot: document.getElementById('status-dot'),
+    overlay: document.getElementById('modal-overlay'),
+    title: document.getElementById('modal-title'),
+    name: document.getElementById('f-name'),
+    email: document.getElementById('f-email'),
+    customerType: document.getElementById('f-customer-type'),
+    mmCard: document.getElementById('f-mm-card'),
+    newCustomer: document.getElementById('f-new-customer'),
+    dbAccount: document.getElementById('f-db-account'),
+    date: document.getElementById('f-date'),
+    start: document.getElementById('f-start'),
+    end: document.getElementById('f-end'),
+    btnAdd: document.getElementById('btn-add'),
+    btnPrev: document.getElementById('prev-week'),
+    btnNext: document.getElementById('next-week'),
+    btnClose: document.getElementById('btn-close'),
+    btnCancel: document.getElementById('btn-cancel'),
+    btnSave: document.getElementById('btn-save'),
+    btnDelete: document.getElementById('btn-delete')
+  };
 
-  // ── KW 17 (22–24 Apr 2026) — Freiburg-Rotteckring ──
-  { id:'k17a1', date:'2026-04-22', start:'09:30', end:'13:00', title:'Einsatz Freiburg', type:'einsatz', loc:'Freiburg-Rotteckring', note:'' },
-  { id:'k17a2', date:'2026-04-22', start:'14:00', end:'16:00', title:'Einsatz Freiburg', type:'einsatz', loc:'Freiburg-Rotteckring', note:'' },
-  { id:'k17a3', date:'2026-04-23', start:'11:30', end:'13:00', title:'Einsatz Freiburg', type:'einsatz', loc:'Freiburg-Rotteckring', note:'' },
-  { id:'k17a4', date:'2026-04-23', start:'14:00', end:'18:00', title:'Einsatz Freiburg', type:'einsatz', loc:'Freiburg-Rotteckring', note:'' },
-  { id:'k17a5', date:'2026-04-24', start:'10:00', end:'13:00', title:'Einsatz Freiburg', type:'einsatz', loc:'Freiburg-Rotteckring', note:'' },
-  { id:'k17a6', date:'2026-04-24', start:'14:00', end:'16:00', title:'Einsatz Freiburg', type:'einsatz', loc:'Freiburg-Rotteckring', note:'' },
+  let currentMonday = startOfWeek(parseDate('2026-05-04'));
+  let editingId = null;
+  let appointments = loadAppointments();
 
-  // ── KW 18 (27 Apr – 01 May 2026) — from PDF ──
-  { id:'k18a1', date:'2026-04-27', start:'10:00', end:'13:00', title:'Einsatz Freiburg', type:'einsatz', loc:'Freiburg-Rotteckring', note:'' },
-  { id:'k18a2', date:'2026-04-27', start:'14:00', end:'16:00', title:'Einsatz Freiburg', type:'einsatz', loc:'Freiburg-Rotteckring', note:'' },
-  { id:'k18a3', date:'2026-04-28', start:'12:00', end:'13:00', title:'Einsatz Freiburg', type:'einsatz', loc:'Freiburg-Rotteckring', note:'' },
-  { id:'k18a4', date:'2026-04-28', start:'14:00', end:'18:00', title:'Einsatz Freiburg', type:'einsatz', loc:'Freiburg-Rotteckring', note:'' },
-  { id:'k18a5', date:'2026-04-29', start:'10:00', end:'13:00', title:'
+  const freiburgPlan = {
+    '2026-05-04': { dayLabel: 'Mo', dateLabel: '04.05.', employee: 'Vishrut Pandey', shifts: ['10:00 - 13:00', '14:00 - 16:00'] },
+    '2026-05-05': { dayLabel: 'Di', dateLabel: '05.05.', employee: 'Noch offen', shifts: ['12:00 - 13:00', '14:00 - 18:00'] },
+    '2026-05-06': { dayLabel: 'Mi', dateLabel: '06.05.', employee: 'Shulamit Riittwagen', shifts: ['10:00 - 13:00', 'Pause 13:00 - 14:00'] },
+    '2026-05-07': { dayLabel: 'Do', dateLabel: '07.05.', employee: 'Shulamit Riittwagen', shifts: ['12:00 - 13:00', '14:00 - 18:00'] },
+    '2026-05-08': { dayLabel: 'Fr', dateLabel: '08.05.', employee: 'Noch offen', shifts: ['10:00 - 13:00', '14:00 - 16:00'] }
+  };
+
+  function makeFreiburgAppointments() {
+    return [
+      { id:'freiburg-1a', date:'2026-05-04', start:'10:00', end:'13:00', title:'Vishrut Pandey', type:'einsatz', locked:true, name:'', email:'', customerType:'', mmCard:false, newCustomer:false, dbAccount:false },
+      { id:'freiburg-1p', date:'2026-05-04', start:'13:00', end:'14:00', title:'Pause', type:'break', locked:true, name:'', email:'', customerType:'', mmCard:false, newCustomer:false, dbAccount:false },
+      { id:'freiburg-1b', date:'2026-05-04', start:'14:00', end:'16:00', title:'Vishrut Pandey', type:'einsatz', locked:true, name:'', email:'', customerType:'', mmCard:false, newCustomer:false, dbAccount:false },
+      { id:'freiburg-2a', date:'2026-05-05', start:'12:00', end:'13:00', title:'Noch offen', type:'einsatz', locked:true, name:'', email:'', customerType:'', mmCard:false, newCustomer:false, dbAccount:false },
+      { id:'freiburg-2p', date:'2026-05-05', start:'13:00', end:'14:00', title:'Pause', type:'break', locked:true, name:'', email:'', customerType:'', mmCard:false, newCustomer:false, dbAccount:false },
+      { id:'freiburg-2b', date:'2026-05-05', start:'14:00', end:'18:00', title:'Noch offen', type:'einsatz', locked:true, name:'', email:'', customerType:'', mmCard:false, newCustomer:false, dbAccount:false },
+      { id:'freiburg-3a', date:'2026-05-06', start:'10:00', end:'13:00', title:'Shulamit Riittwagen', type:'einsatz', locked:true, name:'', email:'', customerType:'', mmCard:false, newCustomer:false, dbAccount:false },
+      { id:'freiburg-3p', date:'2026-05-06', start:'13:00', end:'14:00', title:'Pause', type:'break', locked:true, name:'', email:'', customerType:'', mmCard:false, newCustomer:false, dbAccount:false },
+      { id:'freiburg-4a', date:'2026-05-07', start:'12:00', end:'13:00', title:'Shulamit Riittwagen', type:'einsatz', locked:true, name:'', email:'', customerType:'', mmCard:false, newCustomer:false, dbAccount:false },
+      { id:'freiburg-4p', date:'2026-05-07', start:'13:00', end:'14:00', title:'Pause', type:'break', locked:true, name:'', email:'', customerType:'', mmCard:false, newCustomer:false, dbAccount:false },
+      { id:'freiburg-4b', date:'2026-05-07', start:'14:00', end:'18:00', title:'Shulamit Riittwagen', type:'einsatz', locked:true, name:'', email:'', customerType:'', mmCard:false, newCustomer:false, dbAccount:false },
+      { id:'freiburg-5a', date:'2026-05-08', start:'10:00', end:'13:00', title:'Noch offen', type:'einsatz', locked:true, name:'', email:'', customerType:'', mmCard:false, newCustomer:false, dbAccount:false },
+      { id:'freiburg-5p', date:'2026-05-08', start:'13:00', end:'14:00', title:'Pause', type:'break', locked:true, name:'', email:'', customerType:'', mmCard:false, newCustomer:false, dbAccount:false },
+      { id:'freiburg-5b', date:'2026-05-08', start:'14:00', end:'16:00', title:'Noch offen', type:'einsatz', locked:true, name:'', email:'', customerType:'', mmCard:false, newCustomer:false, dbAccount:false }
+    ];
+  }
+
+  function loadAppointments() {
+    let loaded = [];
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      const data = raw ? JSON.parse(raw) : null;
+      if (Array.isArray(data)) loaded = data;
+    } catch (_) {}
+
+    loaded = cleanFreiburgAppointments(loaded);
+
+    const demo = cleanFreiburgAppointments(makeFreiburgAppointments());
+     const byId = new Set(loaded.map(item => item.id));
+     for (const item of demo) {
+       if (!byId.has(item.id)) loaded.push(item);
+     }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(loaded));
+    return loaded;
+  }
+
+  function saveAppointments() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appointments));
+    publishAppointments();
+  }
+
+  function startOfWeek(d) {
+    const dt = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    const day = dt.getDay() || 7; // Mon=1 ... Sun=7
+    dt.setDate(dt.getDate() - (day - 1));
+    dt.setHours(0, 0, 0, 0);
+    return dt;
+  }
+
+  function offsetDays(d, days) {
+    const dt = new Date(d);
+    dt.setDate(dt.getDate() + days);
+    dt.setHours(0, 0, 0, 0);
+    return dt;
+  }
+
+  function localDate(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function parseDate(value) {
+    const [y, m, d] = value.split('-').map(Number);
+    return new Date(y, m - 1, d);
+  }
+
+  function isoWeekNumber(date) {
+    const dt = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+    const dayNum = dt.getUTCDay() || 7;
+    dt.setUTCDate(dt.getUTCDate() + 4 - dayNum);
+    const yearStart = new Date(Date.UTC(dt.getUTCFullYear(), 0, 1));
+    return Math.ceil((((dt - yearStart) / 86400000) + 1) / 7);
+  }
+
+  function timeToMinutes(value) {
+    const normalized = normalizeTime(value);
+    if (!normalized) return Number.POSITIVE_INFINITY;
+    const [hh, mm] = normalized.split(':').map(Number);
+    return hh * 60 + mm;
+  }
+
+  function normalizeTime(value) {
+    const raw = String(value || '').trim().replace(/\s+/g, '');
+    if (!raw) return '';
+
+    let hh;
+    let mm;
+    let match = raw.match(/^(\d{1,2})[:.](\d{1,2})$/);
+    if (match) {
+      hh = Number(match[1]);
+      mm = Number(match[2]);
+    } else if (/^\d{3,4}$/.test(raw)) {
+      hh = Number(raw.slice(0, raw.length - 2));
+      mm = Number(raw.slice(-2));
+    } else if (/^\d{1,2}$/.test(raw)) {
+      hh = Number(raw);
+      mm = 0;
+    } else {
+      return '';
+    }
+
+    if (!Number.isInteger(hh) || !Number.isInteger(mm) || hh < 0 || hh > 23 || mm < 0 || mm > 59) return '';
+    return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+  }
+
+  function displayTime(value) {
+    return normalizeTime(value) || String(value || '').trim();
+  }
+
+  function normalizeAppointmentTimes(appt) {
+    if (!appt || typeof appt !== 'object') return appt;
+    const start = normalizeTime(appt.start);
+    const end = normalizeTime(appt.end);
+    return {
+      ...appt,
+      start: start || appt.start || '',
+      end: end || appt.end || ''
+    };
+  }
+
+  function cleanFreiburgAppointments(list) {
+    return (Array.isArray(list) ? list : [])
+      .map(normalizeAppointmentTimes)
+      .filter(item => item.id !== 'freiburg-3b')
+      .map(item => (item.id === 'freiburg-3a' && item.date === '2026-05-06')
+        ? { ...item, title: 'Shulamit Riittwagen' }
+        : item);
+  }
+
+  function canUseSync() {
+    return SYNC.enabled && typeof firebase !== 'undefined' && SYNC.firebaseConfig.databaseURL && SYNC.firebaseConfig.apiKey && SYNC.firebaseConfig.projectId;
+  }
+
+  function publishAppointments() {
+    if (!syncStarted || !syncRef || applyingRemote) return;
+    syncRef.set({
+      clientId: CLIENT_ID,
+      updatedAt: Date.now(),
+      appointments
+    });
+  }
+
+  function startLiveSync() {
+    if (!canUseSync() || syncStarted) return;
+    try {
+      const appName = `db-scheduler-${SYNC.roomId}`;
+      const app = firebase.apps.find(a => a.name === appName) || firebase.initializeApp(SYNC.firebaseConfig, appName);
+      syncDb = firebase.database(app);
+      syncRef = syncDb.ref(`rooms/${SYNC.roomId}/state`);
+      syncStarted = true;
+
+      syncRef.on('value', (snap) => {
+        const data = snap.val();
+        if (!data || !Array.isArray(data.appointments)) return;
+        if (data.clientId === CLIENT_ID) return;
+
+        applyingRemote = true;
+        appointments = cleanFreiburgAppointments(data.appointments);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appointments));
+        renderWeek();
+        applyingRemote = false;
+      });
+
+      syncRef.once('value').then((snap) => {
+        if (!snap.exists()) {
+          syncRef.set({
+            clientId: CLIENT_ID,
+            updatedAt: Date.now(),
+            appointments
+          });
+        }
+      }).catch(() => {});
+
+      els.statusLabel.textContent = 'Live';
+      els.statusDot.style.background = '#22c55e';
+    } catch (err) {
+      console.warn('Live sync disabled:', err);
+      syncStarted = false;
+      syncDb = null;
+      syncRef = null;
+    }
+  }
+
+
+  function minutesToTop(mins) {
+    return ((mins - WORK_START * 60) / 60) * SLOT_H;
+  }
+
+  function clamp(n, min, max) {
+    return Math.max(min, Math.min(max, n));
+  }
+
+  function typeToClass(type) {
+    return ({ einsatz:'type-einsatz', meeting:'type-meeting', break:'type-break', other:'type-other' }[type] || 'type-other');
+  }
+
+  function escapeHtml(text) {
+    return String(text).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+  }
+
+  function renderWeek() {
+    const days = Array.from({ length: 5 }, (_, i) => offsetDays(currentMonday, i));
+    const friday = days[4];
+    const fmt = { day: 'numeric', month: 'short' };
+    els.weekLabel.textContent = `${days[0].toLocaleDateString('de-DE', fmt)} — ${friday.toLocaleDateString('de-DE', fmt)}`;
+    els.weekSub.textContent = `${days[0].toLocaleDateString('de-DE', { weekday:'long' })} bis ${friday.toLocaleDateString('de-DE', { weekday:'long' })}`;
+    els.kwBadge.textContent = `KW ${isoWeekNumber(currentMonday)}`;
+
+     els.dayHeaderRow.innerHTML = '<div class="time-corner day-header-cell"></div>';
+     days.forEach(day => {
+       const cell = document.createElement('div');
+       cell.className = 'day-header-cell' + (isToday(day) ? ' today' : '');
+       const dateKey = localDate(day);
+       const plan = freiburgPlan[dateKey];
+       const employeeName = plan ? plan.employee.split('(')[0].trim() : 'Keine';
+       const shiftLine = plan ? plan.shifts.join(' · ') : '';
+       cell.innerHTML = `<div>${DAY_NAMES[day.getDay()]}</div><span class="day-num">${day.getDate()}</span><span class="day-employee">${escapeHtml(employeeName)}</span>${plan ? `<span class="day-shift">${escapeHtml(shiftLine)}</span>` : ''}`;
+       els.dayHeaderRow.appendChild(cell);
+     });
+
+    renderWeekSummary(days);
+
+    els.gridBody.innerHTML = '';
+    const timeCol = document.createElement('div');
+    timeCol.className = 'time-col';
+    for (let h = WORK_START; h <= WORK_END; h++) {
+      const slot = document.createElement('div');
+      slot.className = 'time-slot';
+      slot.textContent = `${String(h).padStart(2, '0')}:00`;
+      timeCol.appendChild(slot);
+    }
+    els.gridBody.appendChild(timeCol);
+
+     days.forEach(day => {
+       const col = document.createElement('div');
+       col.className = 'day-col empty';
+       col.dataset.date = localDate(day);
+       col.title = 'Klicken, um einen Eintrag an diesem Tag zu erstellen';
+
+       // Add working hours background
+       const workBg = document.createElement('div');
+       workBg.className = 'work-hours-bg';
+       workBg.style.height = `${HOURS * SLOT_H}px`;
+       col.appendChild(workBg);
+
+       for (let i = 0; i <= HOURS; i++) {
+         const line = document.createElement('div');
+         line.className = 'hour-line';
+         line.style.top = `${i * SLOT_H}px`;
+         if (i !== HOURS && i % 1 === 0) {
+           const half = document.createElement('div');
+           half.className = 'hour-line half';
+           half.style.top = `${i * SLOT_H + SLOT_H / 2}px`;
+           col.appendChild(half);
+         }
+         col.appendChild(line);
+       }
+
+       if (isToday(day)) addNowLine(col);
+
+       col.addEventListener('click', () => openModal(null, col.dataset.date));
+       els.gridBody.appendChild(col);
+     });
+
+    renderAppointments();
+  }
+
+  function renderWeekSummary(days) {
+    els.weekSummary.innerHTML = '';
+    days.forEach(day => {
+      const dateKey = localDate(day);
+      const plan = freiburgPlan[dateKey];
+      const card = document.createElement('article');
+      card.className = 'summary-card';
+      if (plan) {
+        card.innerHTML = `
+          <div class="summary-day">${plan.dayLabel}</div>
+          <div class="summary-date">${plan.dateLabel}</div>
+          <div class="summary-label">Mitarbeiter</div>
+          <div class="summary-value">${escapeHtml(plan.employee)}</div>
+          <div class="summary-label">Schicht</div>
+          <div class="summary-value">${escapeHtml(plan.shifts.join(' & '))}</div>
+        `;
+      } else {
+        card.innerHTML = `
+          <div class="summary-day">${DAYS[day.getDay() - 1] || ''}</div>
+          <div class="summary-date">${day.toLocaleDateString('de-DE', { day:'2-digit', month:'2-digit' })}</div>
+          <div class="summary-empty">Kein Freiburger Einsatz für diese Woche</div>
+        `;
+      }
+      els.weekSummary.appendChild(card);
+    });
+  }
+
+  function addNowLine(col) {
+    const now = new Date();
+    const mins = now.getHours() * 60 + now.getMinutes();
+    const minVisible = WORK_START * 60;
+    const maxVisible = WORK_END * 60;
+    if (mins < minVisible || mins > maxVisible) return;
+    const y = ((mins - minVisible) / 60) * SLOT_H;
+    const line = document.createElement('div');
+    line.className = 'now-line';
+    line.style.top = `${y}px`;
+    const dot = document.createElement('div');
+    dot.className = 'now-dot';
+    line.appendChild(dot);
+    col.appendChild(line);
+  }
+
+  function isToday(d) {
+    const now = new Date();
+    return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+  }
+
+  function renderAppointments() {
+    document.querySelectorAll('.day-col').forEach(col => {
+      const date = col.dataset.date;
+      const dayAppointments = appointments.filter(a => a.date === date).sort((a, b) => timeToMinutes(a.start) - timeToMinutes(b.start));
+
+      dayAppointments.forEach((appt, idx) => {
+        const start = timeToMinutes(appt.start);
+        const end = timeToMinutes(appt.end);
+        const visibleStart = WORK_START * 60;
+        const visibleEnd = WORK_END * 60;
+        const clippedStart = clamp(start, visibleStart, visibleEnd);
+        const clippedEnd = clamp(end, visibleStart, visibleEnd);
+        const top = minutesToTop(clippedStart);
+        const height = Math.max(24, ((Math.max(clippedEnd, clippedStart + 15) - clippedStart) / 60) * SLOT_H);
+
+        const block = document.createElement('div');
+        block.className = `appt-block ${typeToClass(appt.type)}`;
+        block.style.top = `${top}px`;
+        block.style.height = `${height}px`;
+        block.style.zIndex = String(2 + idx);
+        block.dataset.id = appt.id;
+        if (appt.type === 'break') {
+          block.innerHTML = `
+            <div class="appt-title">Pause</div>
+            <div class="appt-time">${escapeHtml(displayTime(appt.start))} — ${escapeHtml(displayTime(appt.end))}</div>
+          `;
+        } else if (appt.type !== 'einsatz') {
+          const customerName = appt.customerName || appt.name || appt.title || 'Termin';
+          const details = [appt.customerType, appt.mmCard ? 'Miles & More' : '', appt.newCustomer ? 'Neukunde' : '']
+            .filter(Boolean)
+            .join(' • ');
+          block.innerHTML = `
+            <div class="appt-title">${escapeHtml(customerName)}</div>
+            <div class="appt-loc">${escapeHtml(details)}</div>
+            <div class="appt-time">${escapeHtml(displayTime(appt.start))} — ${escapeHtml(displayTime(appt.end))}</div>
+          `;
+          block.addEventListener('click', (e) => { e.stopPropagation(); openModal(appt.id); });
+        } else {
+          block.innerHTML = `
+            <div class="appt-time">${escapeHtml(displayTime(appt.start))} — ${escapeHtml(displayTime(appt.end))}</div>
+          `;
+        }
+        col.appendChild(block);
+      });
+    });
+  }
+
+  function clearForm() {
+    els.name.value = '';
+    els.email.value = '';
+    els.customerType.value = 'privat';
+    els.mmCard.checked = false;
+    els.newCustomer.checked = true;
+    els.dbAccount.checked = false;
+    els.date.value = localDate(currentMonday);
+    els.start.value = '09:00';
+    els.end.value = '10:00';
+  }
+
+  function openModal(id = null, prefDate = null) {
+    editingId = id;
+    if (id) {
+      const appt = appointments.find(x => x.id === id);
+      if (!appt) return;
+      if (appt.locked) return;
+      els.title.textContent = 'Termin bearbeiten';
+      els.name.value = appt.name || '';
+      els.email.value = appt.email || '';
+      els.customerType.value = appt.customerType || 'privat';
+      els.mmCard.checked = Boolean(appt.mmCard);
+      els.newCustomer.checked = Boolean(appt.newCustomer);
+      els.dbAccount.checked = Boolean(appt.dbAccount);
+      els.date.value = appt.date;
+      els.start.value = displayTime(appt.start);
+      els.end.value = displayTime(appt.end);
+      els.btnDelete.style.display = 'inline-flex';
+    } else {
+      els.title.textContent = 'Neuer Termin';
+      clearForm();
+      els.date.value = prefDate || localDate(currentMonday);
+      els.btnDelete.style.display = 'none';
+    }
+    els.overlay.classList.add('open');
+  }
+
+  function closeModal() {
+    els.overlay.classList.remove('open');
+    editingId = null;
+  }
+
+  function saveEntry() {
+    const customerName = els.name.value.trim();
+    const start = normalizeTime(els.start.value);
+    const end = normalizeTime(els.end.value);
+    const payload = {
+      id: editingId || `a-${Date.now()}`,
+      date: els.date.value,
+      start,
+      end,
+      title: customerName || 'Termin',
+      type: 'meeting',
+      name: customerName,
+      customerName,
+      email: els.email.value.trim(),
+      customerType: els.customerType.value,
+      mmCard: els.mmCard.checked,
+      newCustomer: els.newCustomer.checked,
+      dbAccount: els.dbAccount.checked
+    };
+
+    if (!payload.date || !payload.start || !payload.end) {
+      alert('Bitte Datum, Von und Bis ausfüllen. Zeiten wie 9.30 oder 9:30 sind erlaubt.');
+      return;
+    }
+    if (timeToMinutes(payload.end) <= timeToMinutes(payload.start)) {
+      alert('Endzeit muss nach Startzeit liegen.');
+      return;
+    }
+
+    if (editingId) {
+      const idx = appointments.findIndex(x => x.id === editingId);
+      if (idx >= 0) appointments[idx] = payload;
+    } else {
+      appointments.push(payload);
+    }
+
+    saveAppointments();
+    renderWeek();
+    closeModal();
+  }
+
+  function deleteEntry() {
+    if (!editingId) return;
+    if (!confirm('Diesen Eintrag löschen?')) return;
+    appointments = appointments.filter(x => x.id !== editingId);
+    saveAppointments();
+    renderWeek();
+    closeModal();
+  }
+
+  function shiftWeek(delta) {
+    currentMonday = offsetDays(currentMonday, delta * 7);
+    renderWeek();
+  }
+
+  function updateStatus() {
+    if (!syncStarted) {
+      els.statusLabel.textContent = 'Local';
+      els.statusDot.style.background = '#10b981';
+    }
+   }
+
+  els.btnAdd.addEventListener('click', () => openModal());
+  els.btnPrev.addEventListener('click', () => shiftWeek(-1));
+  els.btnNext.addEventListener('click', () => shiftWeek(1));
+  els.btnClose.addEventListener('click', closeModal);
+  els.btnCancel.addEventListener('click', closeModal);
+  els.btnSave.addEventListener('click', saveEntry);
+  els.btnDelete.addEventListener('click', deleteEntry);
+  els.overlay.addEventListener('click', (e) => { if (e.target === els.overlay) closeModal(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+
+  updateStatus();
+  startLiveSync();
+   renderWeek();
+ })();
+</script>
+</body>
+</html>
